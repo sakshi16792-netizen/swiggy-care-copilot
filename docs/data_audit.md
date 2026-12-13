@@ -73,3 +73,62 @@
 | 50%   |     18       |       3       |           312     |                3.7     |           35       |               49      |            4.1      |        41      |                588     |          13       |               298.5   |           0        |
 | 75%   |     20       |       5       |           430     |                5.4     |           42       |               59      |            4.4      |        53      |                755     |          15       |               355     |           0        |
 | max   |     23       |       9       |          8874     |               14       |           80       |              290      |            5        |        65      |               1309     |          22       |               963     |           1        |
+
+
+## Task 5: Data Cleaning Decisions
+
+### 1. Duplicate removal
+
+The raw orders dataset contained 4080 rows.
+After removing exact duplicate rows and keeping the first occurrence,
+the dataset contained 4000 rows.
+
+A total of 80 duplicate rows were removed.
+This prevents repeated records from distorting the analysis.
+
+### 2. Date conversion
+
+The `order_date` column was converted to datetime using the format
+`%d-%m-%Y`. This allows date-based features such as month and weekday
+to be extracted correctly.
+
+### 3. Missing-value treatment
+
+| Column | Missing before filling (after deduplication) | Filling method | Value used |
+|---|---:|---|---:|
+| restaurant_rating | 165 | Median | 4.1 |
+| customer_age | 189 | Median | 41.0 |
+
+The median was selected because these are numerical columns and the
+median is less affected by unusually high or low values than the mean.
+It provides a representative value for filling missing observations.
+
+### 4. IQR outlier treatment
+
+The IQR method was used to identify unusual order values.
+
+- Q1: 245.00
+- Q3: 429.00
+- IQR: 184.00
+- Lower fence: -31.00
+- Upper fence: 705.00
+- Values below the lower fence: 0
+- Values above the upper fence: 410
+
+The `is_high_value_order` column flags values outside these two fences.
+Outliers were flagged rather than deleted because unusually large
+transactions may represent genuine customer orders and can be useful
+for analysis.
+
+### 5. Final cleaning validation
+
+| Validation | Result |
+|---|---:|
+| Final rows | 4000 |
+| Final columns | 22 |
+| Missing values | 0 |
+| Duplicate order IDs | 0 |
+| IQR outlier flags | 410 |
+
+The cleaned dataset was saved as
+`data/processed/orders_clean.csv`.
