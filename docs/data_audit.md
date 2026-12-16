@@ -132,3 +132,51 @@ for analysis.
 
 The cleaned dataset was saved as
 `data/processed/orders_clean.csv`.
+
+
+## Feature Engineering (Task 6)
+
+### 1. Distance Band Segmentation
+The delivery distance was divided into four bands using
+the following bin edges: [0, 2, 5, 8, 15].
+
+- Short: 0–2 km
+- Medium: 2–5 km
+- Long: 5–8 km
+- Very Long: 8–15 km
+
+All 4,000 orders were assigned a distance band, with zero missing values.
+
+### 2. Membership Ordinal Encoding
+Membership levels were encoded using the following mapping:
+- Basic = 0
+- Silver = 1
+- Gold = 2
+
+Alphabetical integer encoding would not reliably preserve
+the actual membership hierarchy. Explicit ordinal mapping
+preserves the intended order: Basic < Silver < Gold.
+
+### 3. One-Hot Encoding
+One-hot encoding was applied to city_tier, cuisine_category,
+payment_mode, and weather.
+
+### 4. Scaling and Data Leakage
+Scaling was not performed during feature engineering.
+During modelling, the scaler will be fitted only on the
+training data and then applied to the test data.
+This prevents information from the test set from influencing
+the scaling parameters and keeps the test evaluation honest.
+
+### 5. Dataset Output
+The engineered feature dataset was saved to:
+data/processed/orders_features.csv
+
+Final shape: 4,000 rows and 40 columns.
+Missing distance bands: 0.
+Missing membership codes: 0.
+
+### 6. Data Processing Simplification
+Cleaning and segmentation statistics in Parts A and B
+were computed using all available rows by design.
+This is a known simplification of the project workflow.
