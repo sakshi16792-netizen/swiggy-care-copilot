@@ -157,5 +157,35 @@ their generalisation performance.
 |---|---:|---:|---:|---:|---:|---:|
 | Logistic Regression | 0.9000 | 0.2118 | 0.3429 | 0.7941 | 0.7650 | 0.0314 |
 | Random Forest | 0.9412 | 0.1882 | 0.3137 | 0.7392 | 0.7348 | 0.0174 |
-| XGBoost | 0.8000 | 0.2353 | 0.3636 | 0.7396 | 0.7483 | 0.0250 |
+| XGBoost | 0.8000 | 0.2353 | 0.3636 | 0.7396 | 0.7483 | 0.0250 |\n\n## 3. Baselines and the Right Metric
 
+### Always-no-refund baseline
+
+The model that always predicts "no refund" achieves the following test-set accuracy:
+
+| Baseline model | Test accuracy |
+|---|---:|
+| Always predicts no refund | 0.8938 (89.38%) |
+
+Accuracy is a poor measure here because the test set is imbalanced: only 85 of 800 orders (10.625%) resulted in refunds. A model can achieve high accuracy by mostly predicting no refund while failing to identify many actual refund cases.
+
+### Logistic Regression
+
+The logistic regression model was trained on standardised features, with the scaler fitted only on the training data.
+
+**Confusion matrix**
+
+| Actual \\ Predicted | No refund | Refund |
+|---|---:|---:|
+| No refund | 713 | 2 |
+| Refund | 67 | 18 |
+
+**Test-set metrics**
+
+| Metric | Score |
+|---|---:|
+| Precision | 0.9000 |
+| Recall | 0.2118 |
+| F1-score | 0.3429 |
+| ROC AUC | 0.7941 |
+\n
