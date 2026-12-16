@@ -56,3 +56,106 @@ causation.
 
 The saved segmenter contains the fitted StandardScaler and
 K-Means model.
+
+
+## Part B - Task 4: Model Comparison and Evaluation
+
+### 1. Cross-Validation Results
+
+Three classification models were compared using 5-fold Stratified Cross-Validation.
+ROC AUC was used as the evaluation metric.
+
+| Model | Mean ROC AUC | Standard Deviation |
+|---|---:|---:|
+| Logistic Regression | 0.7650 | 0.0314 |
+| Random Forest | 0.7348 | 0.0174 |
+| XGBoost | 0.7483 | 0.0250 |
+
+Logistic Regression achieved the highest mean cross-validation ROC AUC
+of 0.7650, followed by XGBoost and Random Forest.
+
+### 2. Training and Test Evaluation
+
+| Model | Train ROC AUC | Test Precision | Test Recall | Test F1 | Test ROC AUC |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.7907 | 0.9000 | 0.2118 | 0.3429 | 0.7941 |
+| Random Forest | 1.0000 | 0.9412 | 0.1882 | 0.3137 | 0.7392 |
+| XGBoost | 0.9489 | 0.8000 | 0.2353 | 0.3636 | 0.7396 |
+
+### 3. Random Forest OOB Evaluation
+
+Random Forest achieved an Out-of-Bag (OOB) accuracy score of 0.9047
+(90.47%). This indicates that the model correctly classified
+approximately 90.47% of the out-of-bag samples.
+
+The OOB accuracy score is different from ROC AUC and should
+not be directly compared with the ROC AUC scores of other models.
+
+### 4. Model Interpretation
+
+- Logistic Regression achieved the highest test ROC AUC (0.7941)
+  and the highest cross-validation mean ROC AUC (0.7650).
+- Random Forest achieved a training ROC AUC of 1.0000,
+  but its test ROC AUC was 0.7392, suggesting overfitting.
+- XGBoost achieved a training ROC AUC of 0.9489
+  and a test ROC AUC of 0.7396, also suggesting a gap
+  between training and test performance.
+- XGBoost achieved the highest test recall (0.2353)
+  and F1 score (0.3636).
+- Logistic Regression achieved the highest test precision (0.9000).
+
+### 5. Conclusion
+
+Based on the current evaluation, Logistic Regression performed best
+in terms of cross-validation and test ROC AUC.
+However, its recall is low, meaning that many actual refund cases
+were not identified.
+
+Random Forest and XGBoost will be further tuned in Part B, Task 5
+before selecting the final champion model.
+
+
+### 6. Training vs Cross-Validation Gap and Overfitting Analysis
+
+The gap is calculated as:
+
+Training ROC AUC - Mean Cross-Validation ROC AUC
+
+| Model | Training ROC AUC | Mean CV ROC AUC | Gap |
+|---|---:|---:|---:|
+| Logistic Regression | 0.7907 | 0.7650 | 0.0257 |
+| Random Forest | 1.0000 | 0.7348 | 0.2652 |
+| XGBoost | 0.9489 | 0.7483 | 0.2006 |
+
+**Interpretation:**
+
+- Logistic Regression: The gap is 0.0257, which is relatively small.
+  This suggests limited overfitting and comparatively good generalisation.
+
+- Random Forest: The gap is 0.2652, which is large.
+  Its perfect training ROC AUC but considerably lower cross-validation
+  score strongly suggests overfitting.
+
+- XGBoost: The gap is 0.2006, which is also large.
+  This suggests overfitting because its training performance is
+  considerably higher than its cross-validation performance.
+
+**Conclusion:**
+
+Logistic Regression shows the smallest training-to-validation gap
+and the best cross-validation ROC AUC among the three models.
+Random Forest shows the strongest indication of overfitting,
+followed by XGBoost.
+
+Random Forest and XGBoost will be tuned in Task 5 to improve
+their generalisation performance.
+
+
+### 7. Consolidated Model Comparison
+
+| Model | Test Precision | Test Recall | Test F1 | Test ROC AUC | Mean CV ROC AUC | Std CV ROC AUC |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.9000 | 0.2118 | 0.3429 | 0.7941 | 0.7650 | 0.0314 |
+| Random Forest | 0.9412 | 0.1882 | 0.3137 | 0.7392 | 0.7348 | 0.0174 |
+| XGBoost | 0.8000 | 0.2353 | 0.3636 | 0.7396 | 0.7483 | 0.0250 |
+
