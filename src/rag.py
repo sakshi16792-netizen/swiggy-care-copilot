@@ -50,3 +50,18 @@ def fixed_size_chunker(text, size=200):
         })
 
     return chunks
+
+
+def cosine_sim(a, b):
+    """Calculate cosine similarity between two vectors."""
+    import numpy as np
+
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+
+    denominator = np.linalg.norm(a) * np.linalg.norm(b)
+
+    if denominator == 0:
+        return 0.0
+
+    return float(np.dot(a, b) / denominator)

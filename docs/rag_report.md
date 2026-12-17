@@ -49,3 +49,30 @@ The following examples show how fixed-size chunking can split sentences and word
 Section-based chunking creates 12 chunks and preserves the boundaries and IDs of the original policies. Fixed-size chunking creates 15 chunks of up to 200 characters, but can split words and sentences.
 
 For policy retrieval, section-based chunking is preferable because it keeps each policy together and retains its identifier. Fixed-size chunking is useful as a simple baseline, but its boundaries can remove important context.
+ 
+
+## Task 2: Embeddings and Cosine Similarity
+
+### Embedding results
+
+The policy chunks were embedded using the `all-MiniLM-L6-v2` model.
+
+| Chunking method | Number of chunks | Embedding shape |
+|---|---:|---|
+| Section-based | 12 | (12, 384) |
+| Fixed-size (200 characters) | 15 | (15, 384) |
+
+Both embedding matrices passed the assertion that they contain 384 columns.
+
+### Cosine similarity verification
+
+A custom `cosine_sim(a, b)` function was implemented using the dot product and vector magnitudes.
+
+The custom function was compared against `sklearn.metrics.pairwise.cosine_similarity` on 20 vector pairs.
+
+- Vector pairs tested: 20
+- Largest absolute difference: 5.9604645e-08
+- Required tolerance: 1e-6
+- Result: Passed
+
+The custom implementation matches Scikit-learn within the required tolerance.
