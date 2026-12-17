@@ -327,3 +327,29 @@ Permutation importance was calculated using `scoring="roc_auc"` for the same ten
 | delivery_distance_km | -0.006151 |
 
 The negative permutation importance values for `value_per_item`, `promised_eta_min`, `order_value_inr`, `avg_order_value_inr`, and `delivery_distance_km` indicate that these features carry no useful signal in this test-set evaluation.
+
+
+## 8. Fairness Check
+
+The champion XGBoost model was evaluated on the test set using the selected risk threshold of 0.2. The groups compared were Metro and Tier-2 orders.
+
+| Group | Test Sample Size | Actual Positive Count | Predicted Risky Share | Recall | Precision |
+|---|---:|---:|---:|---:|---:|
+| Metro | 634 | 67 | 0.1183 | 0.4328 | 0.3867 |
+| Tier-2 | 166 | 18 | 0.2048 | 0.5556 | 0.2941 |
+
+### Absolute gaps between groups
+
+| Metric | Absolute Gap |
+|---|---:|
+| Predicted Risky Share (Demographic Parity) | 0.0865 |
+| Recall | 0.1227 |
+| Precision | 0.0925 |
+
+### Fairness assessment and mitigation
+
+The gaps are worth investigating and are not considered confidently acceptable without further review. Tier-2 orders have a higher predicted-risk share and recall, but lower precision than Metro orders.
+
+These findings are indicative only because the Tier-2 test group contains just 166 orders and 18 actual positive orders. The small number of positive cases makes the group metrics less stable.
+
+One mitigation would be to collect more representative Tier-2 order data, investigate possible differences in the data and model errors between groups, and retrain and reassess the model before relying on these predictions for operational decisions.
