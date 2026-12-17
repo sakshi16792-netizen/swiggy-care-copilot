@@ -65,3 +65,88 @@ def cosine_sim(a, b):
         return 0.0
 
     return float(np.dot(a, b) / denominator)
+
+
+# Part D - Task 3: Persistent policy store
+
+def get_embedding_model():
+    """Load and cache the sentence embedding model."""
+    from sentence_transformers import SentenceTransformer
+
+    global _embedding_model
+
+    try:
+        return _embedding_model
+    except NameError:
+        _embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
+        return _embedding_model
+
+
+def build_section_store(text):
+    """Create section chunks with their 384-dimensional embedding vectors."""
+    chunks = section_chunker(text)
+    model = get_embedding_model()
+
+    embeddings = model.encode(
+        [chunk["text"] for chunk in chunks],
+        convert_to_numpy=True
+    )
+
+    store = []
+
+    for chunk, vector in zip(chunks, embeddings):
+        store.append({
+            "chunk_id": chunk["chunk_id"],
+            "text": chunk["text"],
+            "vector": vector.tolist()
+        })
+
+    return store
+
+
+def save_section_store(store, path="data/processed/policy_chunk_store.json"):
+    """Save chunk IDs, original text and vectors in a JSON file."""
+    import json
+    from pathlib import Path
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", encoding="utf-8") as file:
+        json.dump(store, file, ensure_ascii=False)
+
+    return str(path)
+
+
+def load_section_store(path="data/processed/policy_chunk_store.json"):
+    """Load the saved policy chunk store from a JSON file."""
+    import json
+
+    with open(path, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+def retrieve(query, k=3, store="data/processed/policy_chunk_store.json"):
+    """Return the top k policy chunks ranked by cosine similarity."""
+    from pathlib import Path
+
+    if isinstance(store, (str, Path)):
+        store = load_section_store(store)
+
+    model = get_embedding_model()
+    query_vector = model.encode([query], convert_to_numpy=True)[0]
+
+    results = []
+
+    for chunk in store:
+        score = cosine_sim(query_vector, chunk["vector"])
+
+        results.append({
+            "chunk_id": chunk["chunk_id"],
+            "text": chunk["text"],
+            "score": score
+        })
+
+    results.sort(key=lambda item: item["score"], reverse=True)
+
+    return results[:k]
