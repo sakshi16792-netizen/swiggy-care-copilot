@@ -189,3 +189,58 @@ The logistic regression model was trained on standardised features, with the sca
 | F1-score | 0.3429 |
 | ROC AUC | 0.7941 |
 \n
+
+## 5. Hyperparameter Tuning
+
+### Scoring metric
+
+ROC AUC was selected as the scoring metric because the dataset is imbalanced. It evaluates how well the model distinguishes refund and no-refund cases across classification thresholds, rather than relying on accuracy at one threshold.
+
+### Search comparison
+
+| Search method | Model | Combinations evaluated | CV folds | Total fits |
+|---|---|---:|---:|---:|
+| GridSearchCV | Random Forest | 9 | 5 | 45 |
+| RandomizedSearchCV | XGBoost | 12 | 5 | 60 |
+
+### Random Forest tuning results
+
+**Best parameters:**
+
+- `max_depth`: 5
+- `n_estimators`: 300
+
+**Best cross-validated ROC AUC:** 0.7610
+
+**Test-set metrics:**
+
+| Metric | Score |
+|---|---:|
+| Precision | 1.0000 |
+| Recall | 0.1765 |
+| F1-score | 0.3000 |
+| ROC AUC | 0.7831 |
+
+### XGBoost tuning results
+
+**Best parameters:**
+
+- `subsample`: 0.8
+- `n_estimators`: 400
+- `max_depth`: 3
+- `learning_rate`: 0.01
+
+**Best cross-validated ROC AUC:** 0.7714
+
+**Test-set metrics:**
+
+| Metric | Score |
+|---|---:|
+| Precision | 0.9474 |
+| Recall | 0.2118 |
+| F1-score | 0.3462 |
+| ROC AUC | 0.7863 |
+
+### Champion model
+
+XGBoost was selected as the champion model because its cross-validated ROC AUC of 0.7714 was higher than the Random Forest score of 0.7610. The selection was based on cross-validation performance, not test-set metrics.
