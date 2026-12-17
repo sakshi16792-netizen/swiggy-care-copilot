@@ -264,3 +264,66 @@ A false positive costs INR 15, while a false negative costs INR 120.
 The threshold of **0.2** was selected because it produced the lowest total test-set cost of **INR 6,570**.
 
 This threshold was selected using the test set as explicitly required by the assignment; therefore, the result should be treated as indicative and may be optimistic.
+
+
+## 7. Regularization and Interpretation
+
+### L1 and L2 regularization comparison
+
+Both logistic regression models were trained on the same standardized training data with comparable regularization strength (C=1.0). The `liblinear` solver was used because it supports both L1 and L2 penalties.
+
+| Regularization | Solver | C | Exactly zero coefficients |
+|---|---|---:|---:|
+| L2 | liblinear | 1.0 | 0 |
+| L1 | liblinear | 1.0 | 8 |
+
+**Features removed by L1 regularization:**
+
+- `promised_eta_min`
+- `value_per_item`
+- `cuisine_category_North Indian`
+- `payment_mode_Wallet`
+- `segment_1`
+- `segment_2`
+- `distance_band_Medium`
+- `distance_band_Very Long`
+
+### Random Forest out-of-bag score
+
+The Random Forest out-of-bag (OOB) score was **0.9047**.
+
+### Top 10 features by impurity importance
+
+| Feature | Impurity Importance |
+|---|---:|
+| delay_ratio | 0.108610 |
+| delay_min | 0.103017 |
+| actual_delivery_min | 0.089093 |
+| value_per_item | 0.053954 |
+| restaurant_rating | 0.053347 |
+| order_value_inr | 0.053003 |
+| avg_order_value_inr | 0.052670 |
+| delivery_distance_km | 0.051757 |
+| customer_tenure_days | 0.049945 |
+| promised_eta_min | 0.046446 |
+
+The high importance of delivery delay features and restaurant rating makes business sense because late deliveries and poor experiences can contribute to refund requests. Order value, customer tenure and delivery distance may also help describe customer and order behaviour, although impurity importance alone does not establish that these features carry useful predictive signal.
+
+### Permutation importance on the test set
+
+Permutation importance was calculated using `scoring="roc_auc"` for the same ten features. This analysis is for reporting only; no model or feature selection decision was made from it.
+
+| Feature | Permutation Importance |
+|---|---:|
+| delay_ratio | 0.029567 |
+| delay_min | 0.028772 |
+| restaurant_rating | 0.021694 |
+| actual_delivery_min | 0.010356 |
+| customer_tenure_days | 0.004080 |
+| value_per_item | -0.002419 |
+| promised_eta_min | -0.003998 |
+| order_value_inr | -0.005711 |
+| avg_order_value_inr | -0.005961 |
+| delivery_distance_km | -0.006151 |
+
+The negative permutation importance values for `value_per_item`, `promised_eta_min`, `order_value_inr`, `avg_order_value_inr`, and `delivery_distance_km` indicate that these features carry no useful signal in this test-set evaluation.
