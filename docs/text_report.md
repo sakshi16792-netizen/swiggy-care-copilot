@@ -198,3 +198,32 @@ Training configuration:
 | Wrong item | 0 | 0 | 0 | 0 | 0 | 30 |
 
 The trained model weights were saved as `models/ticket_mlp_v1.pt`.
+
+## Task 6: Model comparison and error analysis
+
+### Model comparison
+
+| Model | Macro-F1 |
+|---|---:|
+| TF-IDF + Logistic Regression | 0.9500 |
+| Sentence Embeddings + MLP | 0.9779 |
+
+The Sentence Embeddings + MLP model was selected for ticket routing because it achieved the higher macro-F1 score on the same 180-ticket test set. It correctly classified 176 of 180 tickets.
+
+### Misclassified ticket analysis
+
+The following examples were misclassified by at least one of the two models.
+
+| Ticket ID | Actual category | TF-IDF prediction | MLP prediction | Likely reason |
+|---|---|---|---|---|
+| T0596 | refund_status | wrong_or_missing_item | refund_status | Mentions both a refund delay and a wrong item. |
+| T0547 | refund_status | payment_failure | refund_status | Refund status and declined transaction language overlap. |
+| T0177 | wrong_or_missing_item | late_delivery | wrong_or_missing_item | Mentions a missing drink as well as delivery delay. |
+| T0646 | food_quality | food_quality | refund_status | Cold, stale food is mentioned alongside a refund request. |
+| T0091 | late_delivery | app_or_account | app_or_account | Contains both delivery-tracking and app-interface problems. |
+| T0685 | food_quality | wrong_or_missing_item | food_quality | Mentions spilled food and a missing item. |
+| T0756 | app_or_account | payment_failure | payment_failure | Contains an address-update problem and a wallet payment issue. |
+
+These examples show that tickets can contain multiple complaints. The models may focus on different keywords or semantic clues, leading to different predictions. A future routing system could support multi-issue classification for such tickets.
+
+The Sentence Embeddings + MLP model was selected as the primary routing model based on its higher test macro-F1 score.
