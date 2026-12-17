@@ -125,3 +125,76 @@ Rows represent actual categories and columns represent predicted categories.
 | Wrong item | 0 | 0 | 1 | 0 | 0 | 29 |
 
 The fitted pipeline was saved as `models/ticket_tfidf_v1.pkl`.
+
+## Task 5: Sentence embeddings and PyTorch MLP
+
+The all-MiniLM-L6-v2 sentence-transformer model was used to generate embeddings from lightly cleaned ticket text.
+
+- Embedding matrix shape: (900, 384)
+- Training examples: 720
+- Testing examples: 180
+- The same stratified train-test split from Task 4 was used.
+
+### Neural network architecture
+
+The PyTorch MLP architecture was:
+
+384 → Linear(128) → ReLU → Dropout(0.3)
+→ Linear(64) → ReLU → Dropout(0.2)
+→ Linear(6)
+
+Training configuration:
+- Loss: CrossEntropyLoss
+- Optimizer: Adam
+- Learning rate: 0.001
+- Epochs: 150
+- Batch size: 32
+- Regularization: Dropout
+
+### Training loss
+
+| Epoch | Training Loss |
+|---:|---:|
+| 10 | 0.105437 |
+| 20 | 0.040806 |
+| 30 | 0.019986 |
+| 40 | 0.013950 |
+| 50 | 0.006348 |
+| 60 | 0.004805 |
+| 70 | 0.005847 |
+| 80 | 0.002976 |
+| 90 | 0.007677 |
+| 100 | 0.001817 |
+| 110 | 0.001255 |
+| 120 | 0.000965 |
+| 130 | 0.001342 |
+| 140 | 0.000815 |
+| 150 | 0.000534 |
+
+### Classification results
+
+| Category | Precision | Recall | F1-score | Support |
+|---|---:|---:|---:|---:|
+| app_or_account | 0.94 | 0.97 | 0.95 | 30 |
+| food_quality | 1.00 | 0.97 | 0.98 | 30 |
+| late_delivery | 1.00 | 0.97 | 0.98 | 30 |
+| payment_failure | 0.97 | 1.00 | 0.98 | 30 |
+| refund_status | 0.97 | 0.97 | 0.97 | 30 |
+| wrong_or_missing_item | 1.00 | 1.00 | 1.00 | 30 |
+
+- Accuracy: 0.9778
+- Macro-F1: 0.9779
+- Weighted F1: 0.9779
+
+### Confusion matrix
+
+| Actual / Predicted | App | Food | Late | Payment | Refund | Wrong item |
+|---|---:|---:|---:|---:|---:|---:|
+| App | 29 | 0 | 0 | 1 | 0 | 0 |
+| Food | 0 | 29 | 0 | 0 | 1 | 0 |
+| Late | 1 | 0 | 29 | 0 | 0 | 0 |
+| Payment | 0 | 0 | 0 | 30 | 0 | 0 |
+| Refund | 1 | 0 | 0 | 0 | 29 | 0 |
+| Wrong item | 0 | 0 | 0 | 0 | 0 | 30 |
+
+The trained model weights were saved as `models/ticket_mlp_v1.pt`.
