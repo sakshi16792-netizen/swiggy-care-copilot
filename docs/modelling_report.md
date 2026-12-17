@@ -244,3 +244,23 @@ ROC AUC was selected as the scoring metric because the dataset is imbalanced. It
 ### Champion model
 
 XGBoost was selected as the champion model because its cross-validated ROC AUC of 0.7714 was higher than the Random Forest score of 0.7610. The selection was based on cross-validation performance, not test-set metrics.
+
+
+## 6. Decision Threshold with a Cost
+
+The tuned XGBoost champion model was used to calculate refund probabilities on the test set. Four decision thresholds were evaluated.
+
+A false positive costs INR 15, while a false negative costs INR 120.
+
+| Threshold | TN | FP | FN | TP | Precision | Recall | F1 | Total Cost (INR) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.2 | 645 | 70 | 46 | 39 | 0.3578 | 0.4588 | 0.4021 | 6570 |
+| 0.3 | 694 | 21 | 56 | 29 | 0.5800 | 0.3412 | 0.4296 | 7035 |
+| 0.4 | 706 | 9 | 63 | 22 | 0.7097 | 0.2588 | 0.3793 | 7695 |
+| 0.5 | 714 | 1 | 67 | 18 | 0.9474 | 0.2118 | 0.3462 | 8055 |
+
+### Selected threshold
+
+The threshold of **0.2** was selected because it produced the lowest total test-set cost of **INR 6,570**.
+
+This threshold was selected using the test set as explicitly required by the assignment; therefore, the result should be treated as indicative and may be optimistic.
