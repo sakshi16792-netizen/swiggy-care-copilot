@@ -130,6 +130,8 @@ def retrieve(query, k=3, store="data/processed/policy_chunk_store.json"):
     """Return the top k policy chunks ranked by cosine similarity."""
     from pathlib import Path
 
+    from pathlib import Path
+
     if isinstance(store, (str, Path)):
         store = load_section_store(store)
 
@@ -150,3 +152,43 @@ def retrieve(query, k=3, store="data/processed/policy_chunk_store.json"):
     results.sort(key=lambda item: item["score"], reverse=True)
 
     return results[:k]
+
+
+def keyword_retrieve(query, k=3, store="data/processed/policy_chunk_store.json"):
+    """
+    Rank policy chunks by query-word overlap.
+    Converts query words to lowercase and removes English stop words.
+    """
+    import re
+    from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+
+    if isinstance(store, str):
+        store = load_section_store(store)
+
+    stop_words = set(ENGLISH_STOP_WORDS)
+
+    query_words = {
+        word
+        for word in re.findall(r"[a-z]+", query.lower())
+        if word not in stop_words
+    }
+
+    results = []
+
+    for chunk in store:
+        chunk_words = set(
+            re.findall(r"[a-z]+", chunk["text"].lower())
+        )
+
+        score = len(query_words.intersection(chunk_words))
+
+        results.append({
+            "chunk_id": chunk["chunk_id"],
+            "text": chunk["text"],
+            "score": score
+        })
+
+    results.sort(key=lambda item: item["score"], reverse=True)
+
+    return results[:k]
+

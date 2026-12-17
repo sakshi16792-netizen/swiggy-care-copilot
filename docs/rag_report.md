@@ -86,7 +86,7 @@ Three retrieval methods were evaluated using the 12 questions and their expected
 |---|---:|---:|
 | Section-based semantic retrieval | 10/12 (83.3%) | 11/12 (91.7%) |
 | Fixed-size semantic retrieval | 10/12 (83.3%) | 11/12 (91.7%) |
-| Keyword baseline | 5/12 (41.7%) | 6/12 (50.0%) |
+| Keyword baseline | 5/12 (41.7%) | 8/12 (66.7%) |
 
 For fixed-size retrieval, a result was counted as correct when the retrieved character chunk overlapped the expected policy section.
 
@@ -94,7 +94,7 @@ For fixed-size retrieval, a result was counted as correct when the retrieved cha
 
 - Section-based semantic retrieval achieved 83.3% Hit@1 and 91.7% Hit@3.
 - Fixed-size semantic retrieval achieved the same scores.
-- Keyword retrieval performed less effectively, with 41.7% Hit@1 and 50.0% Hit@3.
+- Keyword retrieval performed less effectively, with 41.7% Hit@1 and 66.7% Hit@3.
 - For the late-delivery question, P04 ranked first while the expected policy was P01.
 - For the escalation question, P03 ranked first while the expected policy was P12.
 - The results show that semantic retrieval performed better than the keyword baseline on this evaluation set.
@@ -109,26 +109,28 @@ Both semantic retrieval approaches performed equally on the 12-question evaluati
 | # | Expected | Section semantic | Fixed-size semantic | Keyword baseline |
 |---|---|---|---|---|
 | 1 | P01 | P04 | FIXED_005 | P04 |
-| 2 | P02 | P02 | FIXED_003 | P09 |
-| 3 | P03 | P03 | FIXED_004 | P12 |
+| 2 | P02 | P02 | FIXED_003 | P05 |
+| 3 | P03 | P03 | FIXED_004 | P01 |
 | 4 | P04 | P04 | FIXED_005 | P04 |
 | 5 | P05 | P05 | FIXED_006 | P02 |
-| 6 | P06 | P06 | FIXED_008 | P05 |
+| 6 | P06 | P06 | FIXED_008 | P01 |
 | 7 | P07 | P07 | FIXED_009 | P07 |
-| 8 | P08 | P08 | FIXED_010 | P12 |
+| 8 | P08 | P08 | FIXED_010 | P01 |
 | 9 | P09 | P09 | FIXED_011 | P09 |
 | 10 | P10 | P10 | FIXED_013 | P10 |
 | 11 | P11 | P11 | FIXED_008 | P11 |
-| 12 | P12 | P03 | FIXED_015 | P11 |
+| 12 | P12 | P03 | FIXED_015 | P02 |
 
 #### Retrieval error analysis
 
 - Question 1: Semantic retrieval ranked P04 first instead of P01. The phrase "after an hour" may not closely match the handbook's compensation terminology.
 - Question 12: Semantic retrieval ranked P03 first instead of P12. The phrase "nobody solved my issue" may differ from the handbook's escalation wording.
 - Question 2: Keyword retrieval missed P02 because "money back in my bank account" differs from the policy's refund terminology.
-- Question 3: Keyword retrieval missed P03 because "forgot to include" differs from "missing or wrong item".
-- Question 5: Keyword retrieval missed P05 because "amount debited" and "order did not go through" express a failed payment without using the policy's exact wording.
+- Question 3: Keyword retrieval ranked P01 first, although P03 appeared third. The phrase "forgot to include" has limited exact-word overlap with the policy wording.
+- Question 5: Keyword retrieval ranked P02 first, although P05 appeared third. The phrases "amount debited" and "order did not go through" have limited overlap with the failed-payment policy wording.
 - Question 6: Keyword retrieval missed P06 because the question's cash-payment wording does not directly match all policy terms.
 - Question 8: Keyword retrieval missed P08 because "coupons together" differs from the policy's terminology for combining promo codes.
 
 The two semantic retrieval failures show that related customer wording can still retrieve a neighbouring policy. The results should therefore be reviewed rather than treated as guaranteed policy matches.
+
+- Question 12: Keyword retrieval ranked P02 first instead of P12. The customer's escalation wording did not produce enough overlap with the escalation policy.
