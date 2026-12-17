@@ -69,3 +69,19 @@ Selected term: `refund`
 | refund | 0.388516 |
 
 The manual calculation uses relative term frequency and natural-log inverse document frequency. The high percentage of zero cells reflects the sparse nature of ticket text.
+
+## Task 3: Ticket category balance
+
+The dataset contains 900 support tickets across six categories.
+
+| Category | Ticket Count | Percentage |
+|---|---:|---:|
+| app_or_account | 150 | 16.67% |
+| food_quality | 150 | 16.67% |
+| late_delivery | 150 | 16.67% |
+| payment_failure | 150 | 16.67% |
+| refund_status | 150 | 16.67% |
+| wrong_or_missing_item | 150 | 16.67% |
+| **Total** | **900** | **100%** |
+
+All six categories have equal representation, so the dataset is perfectly balanced. No class-imbalance correction is required for this dataset.
