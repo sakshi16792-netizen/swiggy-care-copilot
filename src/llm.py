@@ -8,7 +8,7 @@ SYSTEM_PROMPT_PATH = (
 )
 
 # Provisional threshold; calibrate in Task 6.
-MIN_SCORE = 0.30
+MIN_SCORE = 0.138075
 
 
 def build_prompt(query, chunks, history=None):

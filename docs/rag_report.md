@@ -134,3 +134,59 @@ Both semantic retrieval approaches performed equally on the 12-question evaluati
 The two semantic retrieval failures show that related customer wording can still retrieve a neighbouring policy. The results should therefore be reviewed rather than treated as guaranteed policy matches.
 
 - Question 12: Keyword retrieval ranked P02 first instead of P12. The customer's escalation wording did not produce enough overlap with the escalation policy.
+
+
+## Task 6: Hallucination and refusal evaluation
+
+The final evaluation used the 12 in-scope questions from Task 4 and
+three out-of-scope questions specified in the assignment.
+
+### Retrieval scores
+
+| # | Type | Expected | Top-1 | Score |
+|---|---|---|---|---:|
+| 1 | In-scope | P01 | P04 | 0.445999 |
+| 2 | In-scope | P02 | P02 | 0.533959 |
+| 3 | In-scope | P03 | P03 | 0.307988 |
+| 4 | In-scope | P04 | P04 | 0.276282 |
+| 5 | In-scope | P05 | P05 | 0.519016 |
+| 6 | In-scope | P06 | P06 | 0.550656 |
+| 7 | In-scope | P07 | P07 | 0.408788 |
+| 8 | In-scope | P08 | P08 | 0.424650 |
+| 9 | In-scope | P09 | P09 | 0.490538 |
+| 10 | In-scope | P10 | P10 | 0.530621 |
+| 11 | In-scope | P11 | P11 | 0.662287 |
+| 12 | In-scope | P12 | P03 | 0.332237 |
+| 13 | Out-of-scope | Refusal | P11 | 0.020693 |
+| 14 | Out-of-scope | Refusal | P10 | 0.138074 |
+| 15 | Out-of-scope | Refusal | P02 | 0.046191 |
+
+### Threshold selection
+
+The highest top-1 retrieval score among the three out-of-scope
+questions was 0.138074. Therefore, MIN_SCORE was set to 0.138075,
+just above this score.
+
+The same threshold is used for both in-scope and out-of-scope questions.
+
+### Evaluation results
+
+- Correct in-scope policy answers: 10/12.
+- Incorrect in-scope policy answers: 2/12.
+- In-scope questions wrongly refused: 0/12.
+- Correctly refused out-of-scope questions: 3/3.
+- Out-of-scope questions incorrectly answered: 0/3.
+
+### Error analysis
+
+Two in-scope questions retrieved the wrong top-1 policy:
+
+- Q1 expected P01 but retrieved P04.
+- Q12 expected P12 but retrieved P03.
+
+These are retrieval errors rather than refusals. The threshold did not
+wrongly refuse any of the 12 in-scope questions in this evaluation.
+
+The threshold performed as intended on this 15-question test set.
+This limited evaluation does not establish that all future out-of-scope
+questions will be refused correctly.
