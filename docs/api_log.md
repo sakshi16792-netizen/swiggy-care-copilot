@@ -159,3 +159,18 @@ session ID: `part-f-session-test`.
 
 The batch output was regenerated using the current prediction pipeline.
 Individual and batch predictions match within the required tolerance.
+
+
+### Batch vs Real-Time Prediction Equivalence
+
+A single cleaned order was used to compare real-time and batch prediction outputs.
+
+| Metric | Result |
+|---|---:|
+| Real-time prediction | 0.26362407207489014 |
+| Batch prediction | 0.26362407207489014 |
+| Absolute difference | 0.0 |
+| Tolerance | 1e-9 |
+| Within tolerance | True |
+
+**Result:** Batch and real-time prediction outputs matched exactly for the tested order.

@@ -1,6 +1,7 @@
 
 import pandas as pd
 
+
 def build_features(df):
     df = df.copy()
 
@@ -29,6 +30,29 @@ def build_features(df):
         bins=bins,
         labels=labels,
         include_lowest=True
+    )
+
+    # Membership ordinal encoding
+    membership_mapping = {
+        "Basic": 0,
+        "Silver": 1,
+        "Gold": 2
+    }
+
+    df["membership_level_code"] = (
+        df["membership_level"].map(membership_mapping)
+    )
+
+    # One-hot encoding
+    df = pd.get_dummies(
+        df,
+        columns=[
+            "city_tier",
+            "cuisine_category",
+            "payment_mode",
+            "weather"
+        ],
+        dtype=int
     )
 
     return df
