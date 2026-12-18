@@ -48,3 +48,26 @@ def preprocess(s):
     ]
 
     return " ".join(tokens)
+
+def tfidf_manual(corpus, doc_index, term):
+    import math
+
+    documents = [str(doc).split() for doc in corpus]
+    target_doc = documents[doc_index]
+
+    if not target_doc:
+        return 0.0
+
+    # Term frequency
+    tf = target_doc.count(term) / len(target_doc)
+
+    # Document frequency
+    df = sum(1 for doc in documents if term in doc)
+
+    if df == 0:
+        return 0.0
+
+    # Inverse document frequency
+    idf = math.log(len(documents) / df)
+
+    return tf * idf

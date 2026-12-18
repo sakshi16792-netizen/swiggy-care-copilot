@@ -57,7 +57,7 @@ class Memory:
             )[0]
 
             self.vector_memory.append({
-                "turn_number": len(self.buffer),
+                "turn_number": sum(1 for turn in self.buffer if turn.get("role") == "user"),
                 "text": text,
                 "vector": vector.tolist()
             })

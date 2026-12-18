@@ -79,7 +79,7 @@ def reason(message, order_id, category, memory):
         "compensation", "how long", "eligible",
         "promo code", "mobile number", "registered number",
         "free delivery", "cash on delivery", "cod",
-        "restaurant accepts", "delivery fee"
+        "restaurant accepts", "delivery fee", "app", "freezes", "freeze", "cart page", "technical issue", "not working"
     ]
 
     if any(word in lower_message for word in policy_keywords):
@@ -165,57 +165,30 @@ def act(tool_names, order_id, message):
 
 
 def observe(message, results, memory, memory_first=False):
-    """Combine relevant tool results or recalled memory into an answer."""
+    """Combine tool results with memory context."""
+
+    lower_message = message.strip().lower()
+
+    if lower_message.startswith(("hi", "hello", "hey")):
+        name = memory.key_facts.get("name")
+        if name:
+            return f"Hello, {name}! How can I help you with your Swiggy order today?"
+        return "Hello! How can I help you with your Swiggy order today."
 
     chunks = []
-
-    if memory_first:
-        recalled = [
-            item for item in memory.recall(message, k=5)
-            if item["text"].strip().lower() != message.strip().lower()
-        ][:2]
-
-        memory_parts = [
-            f"Customer name: {memory.key_facts.get('name', 'Unknown')}.",
-            f"Customer city: {memory.key_facts.get('city', 'Unknown')}.",
-            f"Last order ID: {memory.key_facts.get('last_order_id', 'Unknown')}."
-        ]
-
-        if recalled:
-            memory_parts.append(
-                "Relevant earlier conversation: " +
-                "; ".join(
-                    f"Turn {item['turn_number']}: {item['text']}"
-                    for item in recalled
-                )
-            )
-
-        chunks.append({
-            "source_tag": "MEMORY",
-            "text": " ".join(memory_parts)
-        })
-
     details = results.get("get_order_details", {})
     compensation = results.get("check_delay_compensation", {})
     risk = results.get("predict_refund_risk", {})
 
     if isinstance(details, dict) and details.get("error"):
-        chunks.insert(0, {
+        chunks.append({
             "source_tag": "MEMORY",
             "text": (
-                f"{details['error']} "
-                "I could not locate this order. "
+                f"{details.get('error')} I could not locate this order. "
                 "Please check the order ID and try again."
             )
         })
-
-        return mock_llm(build_prompt(
-            query=message,
-            chunks=chunks,
-            history=None
-        ))
-
-    if details and not details.get("error"):
+    elif details:
         combined_text = (
             f"Order ID: {details.get('order_id')}. "
             f"City: {details.get('city')}. "
@@ -253,17 +226,42 @@ def observe(message, results, memory, memory_first=False):
 
         for item in policy_chunks:
             chunks.append({
-                "source_tag": item.get(
-                    "policy_id",
-                    item.get("chunk_id", "MEMORY")
-                ),
+                "source_tag": item.get("policy_id", item.get("chunk_id", "MEMORY")),
                 "text": item.get("text", str(item))
             })
+
+    memory_parts = [
+        f"Customer name: {memory.key_facts.get('name', 'Unknown')}.",
+        f"Customer city: {memory.key_facts.get('city', 'Unknown')}.",
+        f"Last order ID: {memory.key_facts.get('last_order_id', 'Unknown')}."
+    ]
+
+    recalled = [
+        item for item in memory.recall(message, k=2)
+        if item.get("text", "").strip().lower() != message.strip().lower()
+    ]
+
+    if recalled:
+        memory_parts.append(
+            "Relevant earlier conversation: " +
+            "; ".join(
+                f"Turn {item.get('turn_number', 'Unknown')}: "
+                f"{item.get('text', '')} "
+                f"(cosine similarity: {item.get('score', 0):.4f})"
+                for item in recalled
+            )
+        )
+
+    # Keep memory after actionable order and policy context.
+    chunks.append({
+        "source_tag": "MEMORY",
+        "text": " ".join(memory_parts)
+    })
 
     return mock_llm(build_prompt(
         query=message,
         chunks=chunks,
-        history=None
+        history=memory.history_for_prompt()
     ))
 
 def run_agent(message, session=None):
