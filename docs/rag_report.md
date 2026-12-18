@@ -190,3 +190,8 @@ wrongly refuse any of the 12 in-scope questions in this evaluation.
 The threshold performed as intended on this 15-question test set.
 This limited evaluation does not establish that all future out-of-scope
 questions will be refused correctly.
+
+
+## Task 7: RAG versus fine-tuning
+
+Retrieval-augmented generation (RAG) is more suitable than fine-tuning for a care-policy handbook because policies and compensation rules can change frequently. With RAG, updated policy text can be added to the handbook and re-embedded without retraining the language model. For example, if the late-delivery compensation thresholds change from 30 and 60 minutes, we only need to update policy P01 and rebuild the retrieval store. This makes policy updates faster, cheaper and easier to audit. Retrieval also provides the original policy text as context, allowing answers to cite the relevant policy ID. Fine-tuning would require another training process when policy details change and may not reliably replace outdated information already learned by the model. In contrast, a trained model is more suitable for ticket classification in Part C because it learns patterns across labelled ticket examples and can assign incoming messages to categories such as late delivery, payment failure and food quality without requiring an exact policy-text match.
