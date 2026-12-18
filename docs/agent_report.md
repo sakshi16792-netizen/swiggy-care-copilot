@@ -140,3 +140,92 @@ A coordinator could then route requests to the appropriate specialist and combin
 The Part E Task 2 agent loop and memory implementation was tested using a 12-turn scripted conversation and eight individual scenarios.
 The tests demonstrated order lookup, compensation calculation, policy retrieval, input validation, tool selection, and memory recall.
 The implementation passed all eight individual scenario tests.
+
+
+## Part E - Scenario Evaluation
+
+All eight evaluation scenarios passed.
+
+| # | Scenario | Tools called | Result |
+|---|---|---|---|
+| 1 | ORD000266 was delivered so late | get_order_details, check_delay_compensation | Delay 104 min, INR 100, P01 - Pass |
+| 2 | ORD000047 arrived late | get_order_details, check_delay_compensation | Delay 58 min, INR 50, P01 - Pass |
+| 3 | ORD000009 reached after a long wait | get_order_details, check_delay_compensation | Delay 30 min, INR 50, P01 - Pass |
+| 4 | ORD000001 was a bit late | get_order_details, check_delay_compensation | Delay 29 min, INR 0 - Pass |
+| 5 | ORD000002 was fine | get_order_details, check_delay_compensation | Delay 8 min, INR 0 - Pass |
+| 6 | ORD999999 never reached me | get_order_details only | Order not found; polite refusal - Pass |
+| 7 | Where is ORD00026? | No tools | Malformed ID rejected - Pass |
+| 8 | How long does a card refund take? | search_policy | Policy P02 retrieved - Pass |
+
+## Single Agent versus Multiple Agents
+
+A single agent was selected because this project has a limited set of customer-care tasks and four clearly defined tools.
+A single agent makes routing, validation, memory management and debugging easier.
+It also avoids unnecessary communication overhead between multiple agents.
+For a larger production system, separate specialist agents could improve modularity.
+An Order Agent could retrieve order details and delivery information.
+A Compensation Agent could calculate eligible compensation using order data.
+A Policy Agent could retrieve relevant policy documents and explain them.
+A Memory Agent could maintain customer facts and retrieve earlier conversation turns.
+The main agent would pass the customer message and order ID to the appropriate specialist.
+Specialists would return structured results to the main agent, which would prepare the final response.
+
+
+## Part E - Scripted 12-Turn Conversation
+
+One shared Memory session was used for all twelve turns.
+
+| Turn | User message | Agent answer / result | Tools called |
+|---|---|---|---|
+| 1 | Hi, I am Aarav from Pune. | Hello, Aarav! How can I help you with your Swiggy order today? | None |
+| 2 | My order ORD000266 was very late. | Order ORD000266: promised 30 min, actual 134 min, delay 104 min. Compensation INR 100 under P01. | get_order_details, check_delay_compensation |
+| 3 | Will I get any compensation for it? | Recalled ORD000266: delay 104 min and compensation INR 100 under P01. | get_order_details, check_delay_compensation, search_policy |
+| 4 | Also what is the refund timeline for UPI? | UPI refunds take 2 to 3 business days after approval. | search_policy |
+| 5 | Can I use two promo codes next time? | Only one promo code can be applied to an order. | search_policy |
+| 6 | How do I change my registered mobile number? | Change the number in account settings after OTP verification using the existing number. | search_policy |
+| 7 | Do Gold members get free delivery? | Gold members get free delivery on orders above INR 199. | search_policy |
+| 8 | The app freezes on the cart page. | Update the app and clear its cache. If the issue continues, care logs a technical ticket. | search_policy |
+| 9 | What is the cancellation fee after the restaurant accepts? | A cancellation fee of 50% of the order value applies after restaurant acceptance. | search_policy |
+| 10 | Is Cash on Delivery allowed for a 2500 rupee order? | COD is available only up to INR 2000. | search_policy |
+| 11 | Remind me which order I complained about and what is my name? | Name: Aarav. City: Pune. Last order: ORD000266. Recalled Turn 2 with similarity 0.4922. | None |
+| 12 | What did I ask earlier about changing my number? | Recalled the registered mobile number question from Turn 6 with similarity 0.5552. | None |
+
+### Memory and Context-Window Evidence
+
+The full conversation buffer retained all turns, while the prompt history was limited to 150 whitespace-separated tokens.
+
+| Turn | Full buffer tokens | Prompt-view tokens | Older turns dropped? |
+|---|---:|---:|---|
+| 1 | 18 | 18 | No |
+| 2 | 46 | 46 | No |
+| 3 | 75 | 75 | No |
+| 4 | 128 | 128 | No |
+| 5 | 163 | 145 | Yes |
+| 6 | 205 | 130 | Yes |
+| 7 | 243 | 115 | Yes |
+| 8 | 284 | 148 | Yes |
+| 9 | 336 | 131 | Yes |
+| 10 | 377 | 134 | Yes |
+| 11 | 414 | 130 | Yes |
+| 12 | 450 | 114 | Yes |
+
+### Memory Components Used
+
+- Key-fact memory stored the customer name Aarav, city Pune and last order ID ORD000266.
+- Turn 3 used the remembered order ID to retrieve order details and calculate compensation.
+- Turn 11 used key-fact memory to answer after older turns had left the prompt view.
+- Vector memory retrieved Turn 6 for Turn 12 with cosine similarity 0.5552.
+- The conversation buffer retained all turns even when older turns were excluded from the prompt view.
+
+
+## Part E - Input Validation Tests
+
+Three validation cases were tested using fresh Memory sessions.
+
+| Test | Input | Tools called | Result |
+|---|---|---|---|
+| 1 | `Where is ORD00026?` | None | Malformed order ID politely rejected - Pass |
+| 2 | Whitespace-only message (`   `) | None | Empty message politely rejected - Pass |
+| 3 | `ORD999999 never reached me` | get_order_details only | Order-not-found response returned politely - Pass |
+
+All three validation cases passed. Invalid and empty inputs were rejected without tool calls. A well-formed but unknown order ID triggered exactly one order lookup and returned a polite refusal.
