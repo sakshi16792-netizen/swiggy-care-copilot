@@ -163,11 +163,12 @@ to support reproducible project setup.
 | sentence-transformers | 5.7.0 |
 | FastAPI | 0.168.1 |
 | Uvicorn | 0.57.0 |
+| Pydantic | 2.14.4 |
 
 Install dependencies using:
 
     pip install -r requirements.txt
-### Latest Prediction Equivalence Verification
+#### Additional single-order equivalence check
 
 A fresh comparison using order `ORD001627` confirmed that individual
 and batch predictions match within the required tolerance of 1e-9.
@@ -257,10 +258,10 @@ changes in model performance.
 | Checklist item | Status | Evidence or reason |
 |---|---|---|
 | Data representativeness | Not met | Synthetic data cannot establish representativeness of real customers. |
-| Missing data and outliers handled | Partially met | Missing values were handled during cleaning; outlier treatment should be reviewed in the audit documentation. |
+| Missing data and outliers handled | Not met | Missing values were handled during cleaning; outlier treatment should be reviewed in the audit documentation. |
 | Bias evaluated on all groups | Not met | Metro and Tier-2 were compared, but this does not cover all possible groups. |
 | Stability under cross-validation | Met | Cross-validation was used for model evaluation. |
-| Explainability | Partially met | Model documentation is available; confirm that feature-level explanations are included in the modelling report. |
-| Privacy | Met for this project scope | Project datasets are synthetic and do not contain real customer records. |
-| Human oversight for high-risk decisions | Met as a documented rule | Model predictions are intended to support human review, not independently decide refunds. |
-| Continuous monitoring | Not met as an operational control | A proposed monitoring plan exists, but active production monitoring has not been established. |
+| Explainability | Not met | Model documentation is available; confirm that feature-level explanations are included in the modelling report. |
+| Privacy | Met | Project datasets are synthetic and do not contain real customer records. |
+| Human oversight for high-risk decisions | Met | Model predictions are intended to support human review, not independently decide refunds. |
+| Continuous monitoring | Not met | A proposed monitoring plan exists, but active production monitoring has not been established. |
