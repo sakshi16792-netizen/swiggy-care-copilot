@@ -148,10 +148,25 @@ See:
 
 ## Versions Used
 
-Python, NumPy and pandas versions are recorded in the
-project requirements and execution environment.
+The following dependencies are pinned in `requirements.txt`
+to support reproducible project setup.
 
+| Dependency | Version |
+|---|---|
+| NumPy | 2.4.6 |
+| pandas | 2.2.3 |
+| scikit-learn | 1.6.1 |
+| XGBoost | 3.4.1 |
+| joblib | 1.6.0 |
+| NLTK | 3.10.4 |
+| PyTorch | 2.14.1+cpu |
+| sentence-transformers | 5.7.0 |
+| FastAPI | 0.168.1 |
+| Uvicorn | 0.57.0 |
 
+Install dependencies using:
+
+    pip install -r requirements.txt
 ### Latest Prediction Equivalence Verification
 
 A fresh comparison using order `ORD001627` confirmed that individual
@@ -161,3 +176,91 @@ and batch predictions match within the required tolerance of 1e-9.
 - Batch prediction: 0.3218099474906921
 - Absolute difference: 5.551115123125783e-17
 - Result: PASS
+
+## Results Summary
+
+| Project part | Evaluation result |
+|---|---|
+| Part B - Refund risk | Champion: tuned XGBoost; CV ROC AUC: 0.7714 |
+| Part B - Decision threshold | 0.2 |
+| Part B - Test cost | INR 6,570 (lowest evaluated cost) |
+| Part C - Ticket classification | Sentence Embeddings + MLP macro-F1: 0.9779 |
+| Part D - Policy retrieval | Hit@1: 83.3%; Hit@3: 91.7% |
+
+These results were obtained using synthetic project data.
+They should not be interpreted as guaranteed real-world performance.
+
+## Model Card
+
+**Intended use:** Support customer-care teams by identifying
+potential refund risk, classifying support tickets and retrieving
+relevant care-policy information.
+
+**Data:** The project uses synthetic datasets. Results may not
+generalise to real customer populations or operational conditions.
+
+**Evaluation:** The refund-risk champion achieved a cross-validation
+ROC AUC of 0.7714. The ticket classifier achieved a macro-F1 of
+0.9779. Policy retrieval achieved Hit@1 of 83.3% and Hit@3 of 91.7%.
+
+**Fairness findings:** The Metro and Tier-2 evaluation showed
+differences in predicted risky share, recall and precision.
+The Tier-2 group had only 18 actual positive cases, so its
+metrics should be interpreted cautiously.
+
+**Limitations:** Synthetic data, limited evaluation groups,
+possible data drift and differences between test and real-world
+conditions limit generalisation.
+
+**Human oversight:** Predictions must support human review.
+A model prediction must not independently determine whether
+a customer receives a refund.
+
+See `docs/model_card.md` for the detailed model card.
+
+## Monitoring and Retraining
+
+The following are proposed review triggers. They are not
+currently claimed to be active production alerts. Thresholds
+should be calibrated using an appropriate baseline.
+
+| Signal | Proposed investigation trigger |
+|---|---|
+| API errors | Error rate exceeds 5% over a 15-minute window |
+| Missing or invalid input data | Rate exceeds 2% of incoming records |
+| Model performance | ROC AUC or recall falls by 0.05 or more from the validation baseline |
+| Data drift | Population Stability Index exceeds 0.2 for an important feature |
+| Group performance | Recall gap between monitored groups exceeds 10 percentage points |
+
+Investigate the cause before retraining. Retraining should use
+validated, appropriately versioned data, followed by model
+evaluation, fairness checks and approval before deployment.
+
+See `docs/monitoring.md` for the monitoring plan.
+
+## Versioning
+
+Git should track source code, notebooks, configuration files,
+documentation, API definitions and small project metadata files.
+
+DVC is suitable for tracking large datasets and model artifacts
+without storing every large binary file directly in Git.
+DVC is not currently documented as configured in this project.
+
+Training-data versioning matters because a model's results depend
+on the exact data used for training and evaluation. Recording data
+versions helps reproduce experiments, compare models and investigate
+changes in model performance.
+
+## Responsible AI Checklist
+
+| Checklist item | Status | Evidence or reason |
+|---|---|---|
+| Data representativeness | Not met | Synthetic data cannot establish representativeness of real customers. |
+| Missing data and outliers handled | Partially met | Missing values were handled during cleaning; outlier treatment should be reviewed in the audit documentation. |
+| Bias evaluated on all groups | Not met | Metro and Tier-2 were compared, but this does not cover all possible groups. |
+| Stability under cross-validation | Met | Cross-validation was used for model evaluation. |
+| Explainability | Partially met | Model documentation is available; confirm that feature-level explanations are included in the modelling report. |
+| Privacy | Met for this project scope | Project datasets are synthetic and do not contain real customer records. |
+| Human oversight for high-risk decisions | Met as a documented rule | Model predictions are intended to support human review, not independently decide refunds. |
+| Continuous monitoring | Not met as an operational control | A proposed monitoring plan exists, but active production monitoring has not been established. |
