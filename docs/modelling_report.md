@@ -303,6 +303,10 @@ The champion XGBoost model was evaluated on the test set using the selected risk
 | Recall | 0.1227 |
 | Precision | 0.0925 |
 
+### Equalized Odds
+
+Equalized odds is a fairness measure that requires a model to have similar true positive rates (recall) and false positive rates across different groups. In this project, the recall gap indicates a difference in true positive rates between Metro and Tier-2 orders. The false positive rates should also be calculated and compared to assess equalized odds fully.
+
 ### Fairness assessment and mitigation
 
 The gaps are worth investigating and are not considered confidently acceptable without further review. Tier-2 orders have a higher predicted-risk share and recall, but lower precision than Metro orders.
