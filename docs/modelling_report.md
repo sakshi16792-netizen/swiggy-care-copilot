@@ -157,7 +157,21 @@ their generalisation performance.
 |---|---:|---:|---:|---:|---:|---:|
 | Logistic Regression | 0.9000 | 0.2118 | 0.3429 | 0.7941 | 0.7650 | 0.0314 |
 | Random Forest | 0.9412 | 0.1882 | 0.3137 | 0.7392 | 0.7348 | 0.0174 |
-| XGBoost | 0.8000 | 0.2353 | 0.3636 | 0.7396 | 0.7483 | 0.0250 |\n\n## 3. Baselines and the Right Metric
+| XGBoost | 0.8000 | 0.2353 | 0.3636 | 0.7396 | 0.7483 | 0.0250 |\n\n## 2. Train/Test Split
+
+The modelling dataset was divided into training and testing sets using an 80/20 stratified split with `random_state=42`.
+
+### Class Distribution
+
+| Dataset | No Refund (0) | Refund (1) | Total |
+|---|---:|---:|---:|
+| Training | 2,858 | 342 | 3,200 |
+| Testing | 715 | 85 | 800 |
+| Total | 3,573 | 427 | 4,000 |
+
+Stratification maintained a very similar proportion of refund and no-refund cases in both sets, ensuring that the training and testing datasets remained representative of the original target-class distribution.
+
+## 3. Baselines and the Right Metric
 
 ### Always-no-refund baseline
 
