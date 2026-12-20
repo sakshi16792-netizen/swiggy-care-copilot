@@ -18,17 +18,27 @@ Install the required dependencies:
 
 ## How to Reproduce
 
-Run these commands from the repository root:
+Run these steps from the repository root, in order:
 
-    pip install -r requirements.txt
-    python src/generate_data.py
+1. Install the pinned project dependencies:
 
-Run the relevant notebooks and source modules for data
-preparation, feature engineering, modelling and evaluation.
+       pip install -r requirements.txt
 
-Start the API using:
+2. Generate the raw datasets:
 
-    uvicorn app:app --reload
+       python src/generate_data.py
+
+3. Open the project workflow notebook:
+
+       jupyter notebook "notebooks/Copy of Swiggy_Care_Copilot.ipynb"
+
+   Run the notebook cells in order to reproduce data preparation,
+   feature engineering, modelling, evaluation and the documented outputs.
+
+4. Start the API:
+
+       uvicorn app:app --reload
+
 
 ## Part F - API
 

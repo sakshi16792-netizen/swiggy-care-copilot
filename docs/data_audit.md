@@ -132,3 +132,13 @@ for analysis.
 
 The cleaned dataset was saved as
 `data/processed/orders_clean.csv`.
+
+## 6. Modelling and Data Preparation Notes
+
+### Scaling and data leakage
+
+Feature scaling is performed later during model training rather than during the initial data-cleaning stage. Scaling parameters should be learned only from the training data and then applied to validation and test data. This prevents information from the test set from leaking into the training process and helps ensure an honest evaluation of model performance.
+
+### Known simplification
+
+For this project, cleaning and customer segmentation statistics are calculated using all available rows by design. This is a known simplification of the workflow. In a production machine-learning pipeline, data-dependent preprocessing statistics should generally be learned from training data only and then applied consistently to unseen data.
