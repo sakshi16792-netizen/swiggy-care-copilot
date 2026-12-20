@@ -117,7 +117,7 @@ Turn 12 used vector memory to retrieve the earlier registered mobile-number ques
 | 2 | ORD000047 arrived late | `get_order_details`, `check_delay_compensation` | Delay 58 min, INR 50, P01 | Passed |
 | 3 | ORD000009 reached after a long wait | `get_order_details`, `check_delay_compensation` | Delay 30 min, INR 50, P01 | Passed |
 | 4 | ORD000001 was a bit late | `get_order_details`, `check_delay_compensation` | Delay 29 min, INR 0 | Passed |
-| 5 | ORD000002 was fine | `get_order_details`, `check_delay_compensation` | Delay 8 min, INR 0 | Passed |
+| 5 | ORD000002 was fine | `get_order_details`, `check_delay_compensation`, `predict_refund_risk` | Delay 8 min, INR 0; refund risk probability 0.0726; high risk False | Passed |
 | 6 | ORD999999 never reached me | `get_order_details` only | Order not found; polite refusal | Passed |
 | 7 | Where is ORD00026? | No tools | Malformed ID rejected | Passed |
 | 8 | How long does a card refund take? | `search_policy` | Policy P02 retrieved; 5–7 business days | Passed |
