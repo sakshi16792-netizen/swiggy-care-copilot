@@ -30,7 +30,7 @@ Run these steps from the repository root, in order:
 
 3. Open the project workflow notebook:
 
-       jupyter notebook "notebooks/Copy of Swiggy_Care_Copilot.ipynb"
+       Google Colab notebook "notebooks/Copy of Swiggy_Care_Copilot.ipynb"
 
    Run the notebook cells in order to reproduce data preparation,
    feature engineering, modelling, evaluation and the documented outputs.
