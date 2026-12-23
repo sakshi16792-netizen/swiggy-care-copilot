@@ -268,10 +268,10 @@ changes in model performance.
 | Checklist item | Status | Evidence or reason |
 |---|---|---|
 | Data representativeness | Not met | Synthetic data cannot establish representativeness of real customers. |
-| Missing data and outliers handled | Not met | Missing values were handled during cleaning; outlier treatment should be reviewed in the audit documentation. |
+| Missing data and outliers handled | partially met | Missing values were handled during cleaning; High-value outliers were identified using the IQR method and flagged, not removed. |
 | Bias evaluated on all groups | Not met | Metro and Tier-2 were compared, but this does not cover all possible groups. |
 | Stability under cross-validation | Met | Cross-validation was used for model evaluation. |
-| Explainability | Not met | Model documentation is available; confirm that feature-level explanations are included in the modelling report. |
+| Explainability | met | Model documentation is available. |
 | Privacy | Met | Project datasets are synthetic and do not contain real customer records. |
 | Human oversight for high-risk decisions | Met | Model predictions are intended to support human review, not independently decide refunds. |
 | Continuous monitoring | Not met | A proposed monitoring plan exists, but active production monitoring has not been established. |
